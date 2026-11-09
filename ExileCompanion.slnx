@@ -26,6 +26,7 @@
     <File Path="packages/contracts/src/index.ts" />
   </Folder>
   <Folder Name="/Repository/">
+    <File Path=".github/comments-guidelines.md" />
     <File Path=".github/copilot-instructions.md" />
     <File Path=".github/workflows/desktop-ci.yml" />
     <File Path=".github/workflows/web-ci.yml" />

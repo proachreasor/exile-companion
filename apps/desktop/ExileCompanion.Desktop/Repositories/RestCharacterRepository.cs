@@ -34,9 +34,8 @@ public sealed class RestCharacterRepository : ICharacterRepository
 
         if (!response.IsSuccessStatusCode)
         {
-            string errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
             throw new HttpRequestException(
-                $"Request to '{requestUrl}' failed with status code {(int)response.StatusCode} ({response.StatusCode}). Response body: {errorBody}",
+                $"Failed to retrieve characters for {gameId}.",
                 null,
                 response.StatusCode);
         }

@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using ExileCompanion.Desktop.Models;
 using ExileCompanion.Desktop.Services;
-using System.IO;
+using System.Diagnostics;
 
 namespace ExileCompanion.Desktop.ViewModels;
 
@@ -40,22 +40,28 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     private readonly CharacterDetailViewModel _characterDetailViewModel;
 
-    /// <summary>
-    /// The character service used during game changes.
-    /// </summary>
-    private readonly CharacterService _characterService;
+    private readonly SettingsViewModel _settingsViewModel;
+
+    private readonly PlaceholderViewModel _stashViewModel = new(
+        "Stash",
+        "Browse your stash tabs and see their value for the current league.");
+
+    private readonly PlaceholderViewModel _treesViewModel = new(
+        "Trees",
+        "View the passive tree and atlas tree built from the latest game data.");
+
+    private readonly CharacterLoadingService _loadingService;
 
     /// <summary>
-    /// Tracks the active game-change operation cancellation source.
+    /// Gets the current character-loading status.
     /// </summary>
-    private CancellationTokenSource? _gameChangeCancellation;
+    public string GameLoadingStatus => _loadingService.StatusMessage;
 
-
-    /// <summary>
-    /// Backing field for game-loading error details.
-    /// </summary>
     [ObservableProperty]
     private string _gameLoadingError = string.Empty;
+
+    [ObservableProperty]
+    private string _favoritesLoadingError = string.Empty;
 
     /// <summary>
     /// Backing field for the selected game.
@@ -75,18 +81,26 @@ public partial class MainViewModel : ObservableObject
     /// <param name="dashboardViewModel">The dashboard view model.</param>
     /// <param name="charactersViewModel">The characters view model.</param>
     /// <param name="characterDetailViewModel">The character detail view model.</param>
-    /// <param name="characterService">The character service.</param>
+    /// <param name="loadingService">The character loading service.</param>
+    /// <param name="settingsViewModel">The settings view model.</param>
     public MainViewModel(
         DashboardViewModel dashboardViewModel,
         CharactersViewModel charactersViewModel,
         CharacterDetailViewModel characterDetailViewModel,
-        CharacterService characterService)
+        CharacterLoadingService loadingService,
+        SettingsViewModel settingsViewModel)
     {
+        _settingsViewModel = settingsViewModel;
         _dashboardViewModel = dashboardViewModel;
         _charactersViewModel = charactersViewModel;
         _charactersViewModel.CharacterSelected = NavigateToCharacterDetail;
         _characterDetailViewModel = characterDetailViewModel;
-        _characterService = characterService;
+        _loadingService = loadingService;
+        _loadingService.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CharacterLoadingService.StatusMessage))
+                OnPropertyChanged(nameof(GameLoadingStatus));
+        };
         CurrentViewModel = _dashboardViewModel;
     }
 
@@ -110,6 +124,43 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Navigates to the stash section.
+    /// </summary>
+    [RelayCommand]
+    private void NavigateToStash()
+    {
+        CurrentViewModel = _stashViewModel;
+    }
+
+    /// <summary>
+    /// Navigates to the trees section.
+    /// </summary>
+    [RelayCommand]
+    private void NavigateToTrees()
+    {
+        CurrentViewModel = _treesViewModel;
+    }
+
+    /// <summary>
+    /// Navigates to the settings view, refreshing it from saved settings.
+    /// </summary>
+    [RelayCommand]
+    private async Task NavigateToSettingsAsync()
+    {
+        try
+        {
+            await _settingsViewModel.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Loading settings failed: {ex}");
+            _settingsViewModel.ErrorMessage = $"Could not load settings: {ex.Message}";
+        }
+
+        CurrentViewModel = _settingsViewModel;
+    }
+
+    /// <summary>
     /// Navigates to the character detail view for a selected character.
     /// </summary>
     /// <param name="character">The selected character.</param>
@@ -123,68 +174,31 @@ public partial class MainViewModel : ObservableObject
     /// Handles game selection changes and starts async loading for the selected game.
     /// </summary>
     /// <param name="value">The selected game identifier.</param>
-    partial void OnSelectedGameChanged(GameId value)
-
+    async partial void OnSelectedGameChanged(GameId value)
     {
-        // Cancel any in-flight load so a slower, older request can't overwrite the newer game's characters.
-        _gameChangeCancellation?.Cancel();
-
-        GameLoadingError = string.Empty;
-
-        var cancellation = new CancellationTokenSource();
-        _gameChangeCancellation = cancellation;
-
-        // Property-changed handlers can't be async; failures are reported through GameLoadingError.
-        _ = ChangeGameAsync(value, cancellation);
-    }
-
-    /// <summary>
-    /// Loads characters for the selected game and updates navigation state when needed.
-    /// </summary>
-    /// <param name="gameId">The game to load.</param>
-    /// <param name="cancellation">The cancellation source for this game-change operation.</param>
-    private async Task ChangeGameAsync(GameId gameId, CancellationTokenSource cancellation)
-    {
-        CancellationToken token = cancellation.Token;
-
         try
         {
-            await _characterService.LoadCharactersAsync(gameId, token);
-
-            // Don't touch navigation state if a newer game selection superseded this load.
-            token.ThrowIfCancellationRequested();
-
+            GameLoadingError = string.Empty;
             if (CurrentViewModel == _characterDetailViewModel)
             {
                 _characterDetailViewModel.SelectedCharacter = null;
                 _charactersViewModel.SelectedCharacter = null;
                 CurrentViewModel = _charactersViewModel;
             }
-        }
-        catch (OperationCanceledException)
-            when (token.IsCancellationRequested)
-        {
-            GameLoadingError = $"Canceled loading characters for {gameId}";
+
+            await _loadingService.SelectGameAsync(value);
         }
         catch (Exception ex)
         {
-            // Only report errors for the latest selection; a superseded load's failure is irrelevant.
-            if (!token.IsCancellationRequested &&
-                ReferenceEquals(_gameChangeCancellation, cancellation))
-            {
-                GameLoadingError = $"Failed to load characters: {ex.Message}";
-            }
+            Debug.WriteLine($"Game selection failed: {ex}");
+            if (SelectedGame == value)
+                GameLoadingError = $"Game selection failed: {ex.Message}";
         }
-        finally
-        {
-            // Don't clear the field if a newer operation has already replaced this source.
-            if (ReferenceEquals(_gameChangeCancellation, cancellation))
-            {
-                _gameChangeCancellation = null;
-            }
+    }
 
-            cancellation.Dispose();
-        }
+    public Task LoadSelectedGameAsync(CancellationToken cancellationToken = default)
+    {
+        return _loadingService.SelectGameAsync(SelectedGame, cancellationToken);
     }
 }
 

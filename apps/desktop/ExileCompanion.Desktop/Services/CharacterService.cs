@@ -59,13 +59,20 @@ public sealed class CharacterService
         // Characters and CurrentGame untouched.
         cancellationToken.ThrowIfCancellationRequested();
 
+        ReplaceCharacters(gameId, retrievedCharacters);
+    }
+
+    /// <summary>
+    /// Replaces the shared collection with characters for the selected game.
+    /// </summary>
+    public void ReplaceCharacters(GameId gameId, IReadOnlyList<Character> characters)
+    {
+        CurrentGame = gameId;
         Characters.Clear();
 
-        foreach (var character in retrievedCharacters)
+        foreach (var character in characters)
         {
             Characters.Add(character);
         }
-
-        CurrentGame = gameId;
     }
 }

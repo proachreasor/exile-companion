@@ -37,6 +37,12 @@ namespace ExileCompanion.Desktop
                 client.Timeout = TimeSpan.FromSeconds(15);
             });
 
+            services.AddHttpClient<PassiveTreeService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("ExileCompanion/1.0");
+            });
+
             // Shared application data
             services.AddSingleton<CharacterService>();
             services.AddSingleton<ICharacterCache, JsonCharacterCache>();
@@ -48,6 +54,7 @@ namespace ExileCompanion.Desktop
             services.AddSingleton<CharactersViewModel>();
             services.AddSingleton<CharacterDetailViewModel>();
             services.AddSingleton<SettingsViewModel>();
+            services.AddSingleton<PassiveTreeViewModel>();
             services.AddSingleton<MainViewModel>();
 
             // Main application window
@@ -67,8 +74,9 @@ namespace ExileCompanion.Desktop
                 string filePath = Path.Combine(
                     AppContext.BaseDirectory,
                     "character-fixtures.json");
+                string detailsPath = Path.Combine(AppContext.BaseDirectory, "poe2-character-details.json");
 
-                return new LocalCharacterRepository(filePath);
+                return new LocalCharacterRepository(filePath, detailsPath);
             });
 
             // Build the container after all registrations

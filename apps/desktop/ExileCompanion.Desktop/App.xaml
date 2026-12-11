@@ -26,5 +26,9 @@
             <views:PlaceholderView/>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:PassiveTreeViewModel}">
+            <views:PassiveTreeView/>
+        </DataTemplate>
+
     </Application.Resources>
 </Application>

@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<Content Include="..\..\..\packages\character-data\characters.json" Link="character-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="Fixtures\poe2-character-details.json" Link="poe2-character-details.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>

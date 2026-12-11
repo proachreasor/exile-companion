@@ -4,7 +4,7 @@ Exile Companion is a companion app for Path of Exile 1 and Path of Exile 2. The 
 
 ## Applications
 
-- **Desktop** (`apps/desktop`): a WPF app with a character dashboard, searchable and sortable character list, character details, and persistent favorites. It loads bundled fixtures by default; a REST-backed repository is also included. The sidebar also has Stash and Trees sections (placeholders for now) and a Settings page.
+- **Desktop** (`apps/desktop`): a WPF app with a character dashboard, searchable and sortable character list, character details, and persistent favorites. It loads bundled fixtures by default; a REST-backed repository is also included. The sidebar also has a Stash placeholder, a PoE2 passive-tree viewer and a Settings page.
 - **Web** (`apps/web`): a React app served by Vite.
 - **API** (`apps/api`): an Express API with health and character endpoints for both games. Its current providers serve the shared mock character data.
 
@@ -52,6 +52,12 @@ dotnet run --project apps/desktop/ExileCompanion.Desktop/ExileCompanion.Desktop.
 ```
 
 The desktop app caches character results per game in `%LOCALAPPDATA%\ExileCompanion\Cache`. It displays cached data while refreshing and retains it if the configured repository is unavailable. The bundled fixture repository remains the default. The cache is shared between providers, so after changing providers it can temporarily display results from the previous provider. A cache write failure is reported without discarding the retrieved characters. Legacy favorites migration still requires the configured repository to be available.
+
+In fixture mode, PoE2 character details include synthetic equipment, skills, socketed supports and passive hashes. These are sample data, not a live account or verified character build. The separate desktop fixture uses a subset of the documented GGG character-detail response format; missing detail fields remain unavailable. The REST repository is unchanged and does not currently fetch these details.
+
+### Passive tree
+
+Select PoE2 and open Trees to download the latest published [GGG passive-tree export](https://github.com/grindinggear/poe2-skilltree-export). Drag to pan, scroll to zoom, and click a node for its details. Refresh downloads the export again. Internet access is required; the loaded tree remains available for the current session if a refresh fails. Ascendancies appear as separate clusters at their exported positions, without lines connecting them to the main tree. This is a schematic view with simplified connections, not an in-game replica; character allocations, artwork, PoE1 and atlas trees are not yet supported.
 
 ### Settings
 

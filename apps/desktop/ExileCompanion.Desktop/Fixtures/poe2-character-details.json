@@ -1,0 +1,66 @@
+[
+  {
+    "character": {
+      "id": "poe2-sorceress-01",
+      "name": "FrostboundSage",
+      "class": "Sorceress",
+      "league": "Standard",
+      "level": 76,
+      "experience": 123456789,
+      "equipment": [
+        {
+          "name": "Glacial Branch",
+          "typeLine": "Wand",
+          "inventoryId": "Weapon",
+          "rarity": "Rare",
+          "explicitMods": [ { "description": "+2 to Level of all Cold Spell Skills" } ]
+        },
+        {
+          "name": "",
+          "typeLine": "Silk Robe",
+          "inventoryId": "BodyArmour",
+          "rarity": "Magic",
+          "explicitMods": [ { "description": "+35 to maximum Energy Shield" } ]
+        }
+      ],
+      "skills": [
+        {
+          "name": "",
+          "typeLine": "Frostbolt",
+          "socketedItems": [
+            { "name": "", "typeLine": "Cold Penetration" },
+            { "name": "", "typeLine": "Arcane Tempo" }
+          ]
+        }
+      ],
+      "passives": { "hashes": [10001, 10002, 10003] }
+    }
+  },
+  {
+    "character": {
+      "id": "poe2-warrior-01",
+      "name": "StoneSentinel",
+      "class": "Warrior",
+      "league": "Standard",
+      "level": 68,
+      "experience": 87654321,
+      "equipment": [
+        {
+          "name": "Stone Breaker",
+          "typeLine": "Two Hand Mace",
+          "inventoryId": "Weapon",
+          "rarity": "Rare",
+          "explicitMods": [ { "description": "Increased Physical Damage" } ]
+        }
+      ],
+      "skills": [
+        {
+          "name": "",
+          "typeLine": "Earthquake",
+          "socketedItems": [ { "name": "", "typeLine": "Aftershock" } ]
+        }
+      ],
+      "passives": { "hashes": [20001, 20002] }
+    }
+  }
+]

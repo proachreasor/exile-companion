@@ -87,7 +87,8 @@ public class CharacterLoadingViewModelTests
         var list = new CharactersViewModel(characters, loading);
         var dashboard = new DashboardViewModel(characters);
         var detail = new CharacterDetailViewModel(new FavoritesService());
-        var main = new MainViewModel(dashboard, list, detail, loading, new SettingsViewModel(new JsonSettingsService()));
+        var main = new MainViewModel(dashboard, list, detail, loading, new SettingsViewModel(new JsonSettingsService()),
+            new PassiveTreeViewModel(new PassiveTreeService(new System.Net.Http.HttpClient())));
 
         Task initial = main.LoadSelectedGameAsync();
         list.SelectedCharacter = oldCharacter;

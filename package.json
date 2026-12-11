@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run build --workspace=@exile-companion/contracts && concurrently -k -n api,web \"npm run dev --workspace=@exile-companion/api\" \"npm run dev --workspace=@exile-companion/web\"",
+    "dev:api": "npm run build --workspace=@exile-companion/contracts && npm run dev --workspace=@exile-companion/api",
     "typecheck": "npm run build --workspace=@exile-companion/contracts && npm run typecheck --workspace=@exile-companion/web && npm run typecheck --workspace=@exile-companion/api",
     "build": "npm run build --workspace=@exile-companion/contracts && npm run build --workspace=@exile-companion/web && npm run build --workspace=@exile-companion/api",
     "test": "npm run build --workspace=@exile-companion/contracts && npm run test --workspace=@exile-companion/web && npm run test --workspace=@exile-companion/api"

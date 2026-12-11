@@ -1,8 +1,29 @@
 <Solution>
+  <Folder Name="/API/">
+    <File Path="apps/api/src/app.ts" />
+    <File Path="apps/api/src/index.ts" />
+  </Folder>
+  <Folder Name="/API/features/" />
+  <Folder Name="/API/features/characters/">
+    <File Path="apps/api/src/features/characters/characterController.ts" />
+    <File Path="apps/api/src/features/characters/characterProvider.ts" />
+    <File Path="apps/api/src/features/characters/characterRoutes.ts" />
+    <File Path="apps/api/src/features/characters/characterService.ts" />
+  </Folder>
+  <Folder Name="/API/features/characters/providers/">
+    <File Path="apps/api/src/features/characters/providers/poe1MockCharacterProvider.ts" />
+    <File Path="apps/api/src/features/characters/providers/poe2MockCharacterProvider.ts" />
+  </Folder>
+  <Folder Name="/API/middleware/">
+    <File Path="apps/api/src/middleware/errorHandler.ts" />
+  </Folder>
   <Folder Name="/apps/" />
   <Folder Name="/apps/desktop/">
     <Project Path="apps/desktop/ExileCompanion.Desktop.Tests/ExileCompanion.Desktop.Tests.csproj" />
     <Project Path="apps/desktop/ExileCompanion.Desktop/ExileCompanion.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Contracts/">
+    <File Path="packages/contracts/src/index.ts" />
   </Folder>
   <Folder Name="/Repository/">
     <File Path=".github/comments-guidelines.md" />

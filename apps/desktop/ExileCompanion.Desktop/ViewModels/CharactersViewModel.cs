@@ -4,7 +4,6 @@ using ExileCompanion.Desktop.Models;
 using ExileCompanion.Desktop.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Windows.Data;
 
 namespace ExileCompanion.Desktop.ViewModels
@@ -18,6 +17,7 @@ namespace ExileCompanion.Desktop.ViewModels
         /// The service used to load and store character data.
         /// </summary>
         private readonly CharacterService _characterService;
+        private readonly CharacterLoadingService _loadingService;
 
         /// <summary>
         /// Gets or sets the callback invoked when a character is selected.
@@ -36,10 +36,9 @@ namespace ExileCompanion.Desktop.ViewModels
         private Character? _selectedCharacter;
 
         /// <summary>
-        /// Backing field for the status message shown in the UI.
+        /// Gets the shared loading status shown in the UI.
         /// </summary>
-        [ObservableProperty]
-        private string _statusMessage = "Ready";
+        public string StatusMessage => _loadingService.StatusMessage;
 
         /// <summary>
         /// Gets the filtered view over <see cref="Characters"/>.
@@ -84,9 +83,15 @@ namespace ExileCompanion.Desktop.ViewModels
         /// Initializes a new instance of the <see cref="CharactersViewModel"/> class.
         /// </summary>
         /// <param name="characterService">The character service dependency.</param>
-        public CharactersViewModel(CharacterService characterService)
+        public CharactersViewModel(CharacterService characterService, CharacterLoadingService loadingService)
         {
             _characterService = characterService;
+            _loadingService = loadingService;
+            _loadingService.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CharacterLoadingService.StatusMessage))
+                    OnPropertyChanged(nameof(StatusMessage));
+            };
             FilteredCharacters =
             CollectionViewSource.GetDefaultView(_characterService.Characters);
 
@@ -118,30 +123,9 @@ namespace ExileCompanion.Desktop.ViewModels
         /// Reloads characters from the backing service.
         /// </summary>
         [RelayCommand]
-        private async Task RefreshCharactersAsync()
+        private Task RefreshCharactersAsync(CancellationToken cancellationToken)
         {
-
-            try
-            {
-                StatusMessage = "Loading characters...";
-
-                await _characterService.LoadCharactersAsync(_characterService.CurrentGame);
-
-                StatusMessage = "Characters loaded successfully.";
-            }
-            catch (IOException ex)
-            {
-                // Expected load failures are shown in the status bar instead of faulting the command.
-                StatusMessage = $"Error loading characters: {ex.Message}";
-            }
-            catch (System.Text.Json.JsonException ex)
-            {
-                StatusMessage = $"Error parsing character data: {ex.Message}";
-            }
-            catch (OperationCanceledException)
-            {
-                StatusMessage = "Character loading canceled.";
-            }
+            return _loadingService.RefreshAsync(cancellationToken);
         }
 
         /// <summary>

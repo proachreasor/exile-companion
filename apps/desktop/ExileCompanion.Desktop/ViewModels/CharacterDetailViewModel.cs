@@ -24,6 +24,16 @@ public partial class CharacterDetailViewModel : ObservableObject
     [ObservableProperty]
     private bool _isFavorite;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleFavoriteCommand))]
+    private bool _favoritesReady = true;
+
+    partial void OnFavoritesReadyChanged(bool value)
+    {
+        if (value && SelectedCharacter is not null)
+            IsFavorite = _favoritesService.IsFavorite(SelectedCharacter);
+    }
+
     /// <summary>
     /// Backing field for favorite persistence error messages.
     /// </summary>
@@ -58,7 +68,7 @@ public partial class CharacterDetailViewModel : ObservableObject
     /// <summary>
     /// Toggles favorite state for the selected character and persists the change.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(FavoritesReady))]
     private async Task ToggleFavoriteAsync()
     {
         FavoriteError = string.Empty;

@@ -46,9 +46,7 @@ public partial class MainViewModel : ObservableObject
         "Stash",
         "Browse your stash tabs and see their value for the current league.");
 
-    private readonly PlaceholderViewModel _treesViewModel = new(
-        "Trees",
-        "View the passive tree and atlas tree built from the latest game data.");
+    private readonly PassiveTreeViewModel _treesViewModel;
 
     private readonly CharacterLoadingService _loadingService;
 
@@ -83,13 +81,16 @@ public partial class MainViewModel : ObservableObject
     /// <param name="characterDetailViewModel">The character detail view model.</param>
     /// <param name="loadingService">The character loading service.</param>
     /// <param name="settingsViewModel">The settings view model.</param>
+    /// <param name="treesViewModel">The passive tree view model.</param>
     public MainViewModel(
         DashboardViewModel dashboardViewModel,
         CharactersViewModel charactersViewModel,
         CharacterDetailViewModel characterDetailViewModel,
         CharacterLoadingService loadingService,
-        SettingsViewModel settingsViewModel)
+        SettingsViewModel settingsViewModel,
+        PassiveTreeViewModel treesViewModel)
     {
+        _treesViewModel = treesViewModel;
         _settingsViewModel = settingsViewModel;
         _dashboardViewModel = dashboardViewModel;
         _charactersViewModel = charactersViewModel;
@@ -136,9 +137,10 @@ public partial class MainViewModel : ObservableObject
     /// Navigates to the trees section.
     /// </summary>
     [RelayCommand]
-    private void NavigateToTrees()
+    private async Task NavigateToTreesAsync()
     {
         CurrentViewModel = _treesViewModel;
+        await _treesViewModel.ShowGameAsync(SelectedGame);
     }
 
     /// <summary>
@@ -179,6 +181,8 @@ public partial class MainViewModel : ObservableObject
         try
         {
             GameLoadingError = string.Empty;
+            if (CurrentViewModel == _treesViewModel)
+                _ = _treesViewModel.ShowGameAsync(value);
             if (CurrentViewModel == _characterDetailViewModel)
             {
                 _characterDetailViewModel.SelectedCharacter = null;

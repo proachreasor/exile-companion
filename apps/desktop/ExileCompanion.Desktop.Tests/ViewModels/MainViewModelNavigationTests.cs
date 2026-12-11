@@ -19,22 +19,26 @@ public class MainViewModelNavigationTests
             new CharactersViewModel(characters, loading),
             detail,
             loading,
-            new SettingsViewModel(new JsonSettingsService()));
+            new SettingsViewModel(new JsonSettingsService()),
+            new PassiveTreeViewModel(new PassiveTreeService(new System.Net.Http.HttpClient())));
     }
 
-    [Theory]
-    [InlineData("Stash")]
-    [InlineData("Trees")]
-    public void NavigatingToPlaceholderSection_ShowsPlaceholderWithTitle(string title)
+    [Fact]
+    public void NavigatingToStash_ShowsPlaceholder()
     {
         var main = CreateMain();
-
-        if (title == "Stash")
-            main.NavigateToStashCommand.Execute(null);
-        else
-            main.NavigateToTreesCommand.Execute(null);
-
+        main.NavigateToStashCommand.Execute(null);
         var placeholder = Assert.IsType<PlaceholderViewModel>(main.CurrentViewModel);
-        Assert.Equal(title, placeholder.Title);
+        Assert.Equal("Stash", placeholder.Title);
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task NavigatingToTrees_ShowsPoe1UnavailableMessage()
+    {
+        var main = CreateMain();
+        await main.NavigateToTreesCommand.ExecuteAsync(null);
+        var tree = Assert.IsType<PassiveTreeViewModel>(main.CurrentViewModel);
+        Assert.False(tree.IsPoe2);
+        Assert.Contains("not available", tree.Status);
     }
 }

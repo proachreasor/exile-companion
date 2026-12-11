@@ -9,12 +9,14 @@
     /// <param name="CharacterClass">The class name of the character.</param>
     /// <param name="Level">The character level.</param>
     /// <param name="League">The league name for the character.</param>
+    /// <param name="Details">Additional details, when provided by the source.</param>
     public sealed record Character(
         string Id,
         string Name,
         GameId GameId,
         string CharacterClass,
         int Level,
-        string League
+        string League,
+        CharacterDetails? Details = null
     );
 }
